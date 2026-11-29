@@ -6,9 +6,13 @@ from sqlalchemy.orm import sessionmaker
 # Traži DATABASE_URL varijablu okruženja (koju daje Render), a ako je nema, koristi lokalnu SQLite bazu
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./cars.db")
 
-# Render ponekad vrati URL koji počinje s "postgres://", a SQLAlchemy traži "postgresql://"
+# Prilagodba URL-a za PostgreSQL i psycopg2 upravljački program
 if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
-  DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+  DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+elif DATABASE_URL and DATABASE_URL.startswith("postgresql://"):
+  DATABASE_URL = DATABASE_URL.replace(
+      "postgresql://", "postgresql+psycopg2://", 1
+  )
 
 # SQLite zahtijeva poseban argument, PostgreSQL ne
 if DATABASE_URL.startswith("sqlite"):
