@@ -3,7 +3,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 import requests
 
-API_URL = "http://127.0.0.1:8000/cars/"
+API_URL = "https://car-market-analyzer-8owp.onrender.com/cars/"
 
 VALID_FUELS = ["dizel", "benzin", "hibrid", "električni", "plin", "lpg"]
 
