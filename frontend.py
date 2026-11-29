@@ -3,7 +3,7 @@ import requests
 import streamlit as st
 import os
 
-API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+API_URL = os.getenv("API_URL", "https://car-market-analyzer-8owp.onrender.com")
 
 st.set_page_config(page_title="Car Market Analyzer", layout="wide")
 st.title("🚗 Car Market Analyzer & Smart Deal Finder")
