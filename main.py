@@ -64,7 +64,7 @@ def get_cars(
   return query.all()
 
 
-# 2. Dodavanje novog automobila (korisno za scraper)
+# Dodavanje novog automobila (korisno za scraper)
 @app.post("/cars/", response_model=schemas.CarResponse)
 def create_car(car: schemas.CarCreate, db: Session = Depends(get_db)):
   db_car = models.Car(**car.dict())
@@ -74,7 +74,7 @@ def create_car(car: schemas.CarCreate, db: Session = Depends(get_db)):
   return db_car
 
 
-# 3. Ruta za pronalaženje najbolje prilike (Smart Deal)
+# Ruta za pronalaženje najbolje prilike (Smart Deal)
 @app.get("/cars/best-deal/", response_model=schemas.CarResponse)
 def get_best_deal(
     brand: str,
@@ -117,7 +117,16 @@ def get_best_deal(
 
   return best_car
 
-  # 4. Brisanje pojedinačnog automobila prema ID-u
+
+# VAŽNO: Brisanje svih automobila mora biti PRIJE rute s dinamičkim {car_id}-om
+@app.delete("/cars/")
+def delete_all_cars(db: Session = Depends(get_db)):
+  db.query(models.Car).delete()
+  db.commit()
+  return {"message": "Svi oglasi su uspješno obrisani iz baze."}
+
+
+# Brisanje pojedinačnog automobila prema ID-u
 @app.delete("/cars/{car_id}")
 def delete_car(car_id: int, db: Session = Depends(get_db)):
   car = db.query(models.Car).filter(models.Car.id == car_id).first()
@@ -127,10 +136,3 @@ def delete_car(car_id: int, db: Session = Depends(get_db)):
   db.delete(car)
   db.commit()
   return {"message": f"Automobil s ID-jem {car_id} je uspješno obrisan."}
-
-# 5. Brisanje svih automobila (čišćenje baze)
-@app.delete("/cars/")
-def delete_all_cars(db: Session = Depends(get_db)):
-  db.query(models.Car).delete()
-  db.commit()
-  return {"message": "Svi oglasi su uspješno obrisani iz baze."}
