@@ -1,7 +1,7 @@
+import os
 import pandas as pd
 import requests
 import streamlit as st
-import os
 
 API_URL = os.getenv("API_URL", "https://car-market-analyzer-8owp.onrender.com")
 
@@ -58,10 +58,7 @@ with tab1:
     response = requests.get(f"{API_URL}/cars/", params=params)
     cars_data = response.json() if response.status_code == 200 else []
   except requests.exceptions.ConnectionError:
-    st.error(
-        "⚠️ Nije moguće spojiti se na FastAPI server! Provjeri je li pokrenut"
-        " (uvicorn main:app --reload)."
-    )
+    st.error("⚠️ Nije moguće spojiti se na FastAPI server!")
     cars_data = []
 
   if cars_data:
@@ -73,7 +70,9 @@ with tab1:
     c3.metric("Prosječna kilometraža", f"{df['kilometer'].mean():,.0f} km")
 
     st.divider()
-    st.subheader("📋 Filtrirani popis vozila (s ID-jevima)")
+    st.subheader("📋 Filtrirani popis vozila")
+
+    # Poboljšana tablica s klikabilnim linkovima i formatiranim brojevima
     st.dataframe(
         df[[
             "id",
@@ -85,7 +84,22 @@ with tab1:
             "fuel_type",
             "hp",
             "location",
+            "source_url",
         ]],
+        column_config={
+            "source_url": st.column_config.LinkColumn(
+                "Originalni oglas", display_text="Otvori oglas 🔗"
+            ),
+            "price_eur": st.column_config.NumberColumn(
+                "Cijena", format="%,.0f €"
+            ),
+            "kilometer": st.column_config.NumberColumn(
+                "Kilometraža", format="%,.0f km"
+            ),
+            "hp": st.column_config.NumberColumn("Snaga", format="%d KS"),
+            "year": st.column_config.NumberColumn("Godina", format="%d"),
+            "id": st.column_config.NumberColumn("ID", format="%d"),
+        },
         use_container_width=True,
     )
 
@@ -97,7 +111,6 @@ with tab1:
     )
 
     with col_btn:
-      # CSS razmak koji spušta gumb da bude u ravni s input poljem (ispod labele)
       st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
       if st.button("Obriši ovaj oglas", use_container_width=True):
         try:
@@ -110,8 +123,18 @@ with tab1:
         except Exception as e:
           st.error(f"Greška: {e}")
 
-    st.subheader("📊 Prosječna cijena prema godini proizvodnje")
-    st.bar_chart(df.groupby("year")["price_eur"].mean())
+    # Vizualizacije (Grafovi)
+    st.divider()
+    col_g1, col_g2 = st.columns(2)
+
+    with col_g1:
+      st.subheader("📊 Prosječna cijena prema godini")
+      st.bar_chart(df.groupby("year")["price_eur"].mean())
+
+    with col_g2:
+      st.subheader("📉 Odnos cijene i kilometraže")
+      st.scatter_chart(df, x="kilometer", y="price_eur", color="fuel_type")
+
   else:
     st.info("Nema pronađenih automobila za zadane filtere.")
 
