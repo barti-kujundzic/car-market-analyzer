@@ -63,10 +63,25 @@ def get_cars(
 
   return query.all()
 
-
-# Dodavanje novog automobila (korisno za scraper)
-@app.post("/cars/", response_model=schemas.CarResponse)
+# Dodavanje novog automobila uz zaštitu od duplikata prema source_url-u
+@app.post("/cars/", response_model=schemas.CarResponse, status_code=201)
 def create_car(car: schemas.CarCreate, db: Session = Depends(get_db)):
+  # Provjeri postoji li oglas s istim linkom u bazi
+  existing_car = (
+      db.query(models.Car)
+      .filter(models.Car.source_url == car.source_url)
+      .first()
+  )
+
+  if existing_car:
+    # Ako oglas već postoji, ažuriramo cijenu i kilometre (u slučaju da su se promijenili na Njuškalu)
+    existing_car.price_eur = car.price_eur
+    existing_car.kilometer = car.kilometer
+    db.commit()
+    db.refresh(existing_car)
+    return existing_car
+
+  # Ako oglas ne postoji, stvaramo novi zapis
   db_car = models.Car(**car.dict())
   db.add(db_car)
   db.commit()

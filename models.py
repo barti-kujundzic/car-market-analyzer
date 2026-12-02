@@ -14,4 +14,4 @@ class Car(Base):
   fuel_type = Column(String)  # Vrsta goriva (Benzin, Dizel...)
   hp = Column(Integer)  # Konjske snage
   location = Column(String)  # Lokacija / Grad
-  source_url = Column(String, nullable=True)  # Link na oglas
+  source_url = Column(String, unique=True, nullable=True)  # Link na oglas
