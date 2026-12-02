@@ -263,8 +263,6 @@ The backend handles database insertion, duplicate detection and updates to exist
 
 ## 📸 Screenshots
 
-Screenshots can be added to the repository to showcase the application's main features.
-
 ### Dashboard
 
 ![Dashboard](screenshots/dashboard.png)
